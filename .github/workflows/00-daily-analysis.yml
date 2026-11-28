@@ -1,17 +1,28 @@
-name: 每日分析自动发邮件
+
+name: 更新每日邮件定时工作流
+
 on:
+  workflow_dispatch: true  # 支持手动点击运行
   schedule:
-    - cron: '0 4 * * 1-5'
-  workflow_dispatch:
+    - cron: '0 4 * * 1-5'    # UTC 04:00 = 北京时间12:00，周一到周五执行
 
 jobs:
-  run-analysis:
+  run-task:
     runs-on: ubuntu-latest
+    env:
+      MAIL_USER: ${{ secrets.MAIL_USER }}
+      MAIL_PWD: ${{ secrets.MAIL_PWD }}
+      MAIL_TO: ${{ secrets.MAIL_TO }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+      OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+      STOCK_LIST: ${{ secrets.STOCK_LIST }}
+
     steps:
       - name: 拉取代码
         uses: actions/checkout@v4
 
-      - name: 配置Python环境
+      - name: 设置Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -21,10 +32,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: 运行分析脚本并发送邮件
-        env:
-          MAIL_USER: ${{ secrets.MAIL_USER }}
-          MAIL_PWD: ${{ secrets.MAIL_PWD }}
-          MAIL_TO: ${{ secrets.MAIL_TO }}
-        run: |
-          python main.py
+      - name: 运行股票分析脚本
+        run: python main.py
+
